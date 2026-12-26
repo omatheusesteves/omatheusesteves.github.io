@@ -46,18 +46,14 @@ p{text-wrap:pretty}strong{font-weight:700}a{color:inherit}img,video{display:bloc
 .anima .hero{height:200svh;position:relative;z-index:1;pointer-events:none}.anima .hero .palco{background:var(--fundo);pointer-events:auto}.anima .hero .palco{position:sticky;top:0;height:100svh}
 
 /* Sobre */
-.sobre,.bio-mais{background:var(--tinta);color:#c9ccd1}
+.sobre{background:var(--tinta);color:#c9ccd1}
 .sobre h2{font-size:clamp(1.9rem,calc(3.5*var(--vw)),3.6rem)}.sobre h2{color:#fff}.sobre h2 span{color:#a4a8ae;display:block}
-.sobre .palco{padding:120px var(--margem);display:grid;gap:2rem}
 .frase{color:#fff}.frase span{display:block}.vaga{display:inline-block;width:4.1em;height:.86em}
 .foto{overflow:hidden;border-radius:16px}.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
-.bio p{margin-top:1.5rem;font-size:clamp(1rem,calc(1.25*var(--vw)),1.25rem);max-width:36rem}.bio strong{color:#fff}
-html:not(.anima) .sobre .palco{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:center}html:not(.anima) .frase{grid-column:1/-1}html:not(.anima) .esteira{overflow:visible;-webkit-mask:none;mask:none}html:not(.anima) .esteira ul{flex-wrap:wrap;height:auto;padding:0;gap:.8rem 1.8rem;flex:initial}html:not(.anima) .esteira ul+ul,html:not(.anima) .esteira li:nth-child(n+7){display:none}html:not(.anima) .foto{max-width:30rem;aspect-ratio:7/9}html:not(.anima) .vaga{display:none}
-.anima .sobre{height:390svh;margin-top:-140svh;position:relative}.ancora{position:absolute;top:235svh}html:not(.anima) .ancora{top:0}.anima .sobre .palco{position:sticky;top:0;height:100svh;padding:0;display:block}
-.anima .frase{position:absolute;left:var(--margem);right:var(--margem);top:50%;transform:translateY(-50%);font-size:clamp(3rem,min(calc(11.4*var(--vw)),22svh),14rem)}
+html:not(.anima) .esteira{overflow:visible;-webkit-mask:none;mask:none}html:not(.anima) .esteira ul{flex-wrap:wrap;height:auto;padding:0;gap:.8rem 1.8rem;flex:initial}html:not(.anima) .esteira ul+ul,html:not(.anima) .esteira li:nth-child(n+7){display:none}html:not(.anima) .vaga{display:none}
+.anima .sobre{margin-top:-140svh;position:relative}.ancora{position:absolute;top:235svh}html:not(.anima) .ancora{top:0}
+.anima .frase{position:absolute;left:var(--margem);right:var(--margem);top:50svh;transform:translateY(-50%);font-size:clamp(3rem,min(calc(11.4*var(--vw)),22svh),14rem)}
 .anima .foto{position:absolute;left:0;top:0;will-change:transform,width,height}
-.anima .bio{position:absolute;left:calc(50vw + 2.5rem);right:var(--margem);top:50%;transform:translateY(-50%)}
-.bio-mais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,calc(4*var(--vw)),4rem);padding:clamp(3rem,calc(5*var(--vw)),4.5rem) var(--margem) clamp(5rem,calc(9*var(--vw)),8rem);font-size:clamp(1rem,calc(1.15*var(--vw)),1.15rem)}
 
 /* Projetos */
 .projetos{background:var(--tinta);color:#fff;position:relative;z-index:2;border-radius:40px 40px 0 0;margin-top:-40px;overflow:clip;scroll-margin-top:-150px}
@@ -144,11 +140,11 @@ blockquote{color:var(--acento);font-size:clamp(1.35rem,calc(2.3*var(--vw)),2.2re
 @media(max-width:820px){
 .so-largo{display:none!important}.topo{grid-template-columns:auto 1fr auto;padding:14px var(--margem);gap:8px}.pilula{justify-self:center}
 .hero .palco{grid-template-columns:minmax(0,1fr);align-content:start;gap:1.4rem;padding:92px var(--margem) 0}.hero h1{font-size:calc(25*var(--vw))}.hero-texto p{margin:1rem 0 1.1rem;font-size:.98rem}.faixa{margin-top:1.1rem}.faixa>span{font-size:.8rem;margin-bottom:.7rem}.esteira{margin:0 calc(var(--margem)*-1)}.esteira ul{font-size:1rem;gap:2.2em;padding:0 1.1em}.orbita{height:min(43svh,calc(104*var(--vw)))}.satelite{width:calc(27*var(--vw))}
-.anima .bio{left:var(--margem);right:var(--margem);top:auto;bottom:1.5rem;transform:none}.bio p{margin-top:.9rem}.sobre h2{font-size:min(calc(6.5*var(--vw)),2.4rem)}.anima .bio-mais{padding-top:0}
+.sobre h2{font-size:min(calc(6.5*var(--vw)),2.4rem)}
 h1,h2,h3,p{text-wrap:wrap}blockquote{text-wrap:pretty}
 main p,main dd,.contato-grade p{font-size:.97rem;letter-spacing:-.018em;line-height:1.5}main .gigante{font-size:min(calc(10.4*var(--vw)),5rem)}main .frase.gigante{font-size:clamp(2.9rem,calc(12.4*var(--vw)),7rem)}.sobre h2{font-size:min(calc(5.6*var(--vw)),2.4rem);line-height:1.12}.duplo{font-size:min(calc(7*var(--vw)),3rem)}.principios article h3{font-size:min(calc(10.4*var(--vw)),4rem)}
 .case h1{font-size:min(calc(9.6*var(--vw)),4.4rem);max-width:none}.case-corpo h2,.proximo h2{font-size:min(calc(7.4*var(--vw)),3rem);max-width:none}.boticario .case-corpo h2{font-size:min(calc(5.4*var(--vw)),2rem);max-width:none}blockquote{font-size:min(calc(5.4*var(--vw)),2rem);max-width:none;padding:1rem 0}
-.bio-mais,.principios article,.contato-grade,.case-secao,.proximo a{grid-template-columns:minmax(0,1fr)}
+.principios article,.contato-grade,.case-secao,.proximo a{grid-template-columns:minmax(0,1fr)}
 .legenda>div{grid-template-columns:minmax(0,1fr);gap:.9rem}.anima .helice{top:39%}.legenda .gigante{font-size:min(calc(9.4*var(--vw)),4rem);max-width:none}
 .marcas,.projetos,.principios,.livros,.contato,.principios article{border-radius:28px 28px 0 0}.principios article{min-height:44svh;align-content:start}
 .marcas{display:block}.marcas h2{text-align:center}.orbitas{width:100%;margin:1.4rem auto 1.8rem;max-width:460px}
@@ -240,9 +236,7 @@ html:not(.anima) .orbitas ul:nth-of-type(1) li:nth-child(1){left:50.0%;top:0.0%}
 @media(max-width:820px){.contato{padding-top:112px;min-height:calc(100svh + 1px);display:flex;flex-direction:column}.contato>:last-child{margin-top:auto}}
 
 /* Leitura do "Sobre mim": letras sem aperto, linha mais aberta e apoio em negrito */
-main .bio p,main .bio-mais p{letter-spacing:0;line-height:1.6}.bio-mais strong{color:#fff}
 .topo.sobre-escuro::before{opacity:1;background:var(--tinta);backdrop-filter:none;-webkit-backdrop-filter:none}
-@media(max-width:820px){main .bio p,main .bio-mais p{font-size:1.0625rem}}
 
 /* Celular: foto grande, cortada no fim da tela; o motion.js sobe os cards da frente para a parte visível */
 @media(max-width:820px){
@@ -262,8 +256,6 @@ html:not(.anima) .satelite:nth-child(4){left:calc(50% + var(--x)*.72);top:calc(5
 html:not(.anima) .satelite:nth-child(5){left:calc(50% + var(--x));top:calc(50% - var(--y)*.16);z-index:10;--g:7deg}
 html:not(.anima) .principios article{min-height:0}
 @media(min-width:821px){
-html:not(.anima) .sobre .palco{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,calc(5*var(--vw)),5.5rem);padding-bottom:clamp(2.5rem,calc(4*var(--vw)),4rem)}
-html:not(.anima) .foto{max-width:none;aspect-ratio:1;border-radius:28px;overflow:hidden}html:not(.anima) .foto img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 html:not(.anima) .helice{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:820px){html:not(.anima) .satelite{--x:calc(36*var(--vw));--y:min(44svh,calc(104*var(--vw)))}}
@@ -299,17 +291,29 @@ html:not(.anima) .principios article:last-of-type{padding-bottom:calc(clamp(3rem
 .com-filme .capa-quadro{width:auto!important;height:auto!important;border-radius:18px!important;background:#000}.com-filme :is(img,video){width:100%!important;height:auto!important;aspect-ratio:16/9!important;transform:none!important}
 }
 
-/* Sobre mim no computador: tudo na mesma grade de 3 colunas. Foto na 1ª, título e texto da 2ª em diante, parágrafos logo abaixo */
-@media(min-width:821px){
-:root{--vao:clamp(1.5rem,calc(4*var(--vw)),4rem);--col:calc((100vw - 2*var(--margem) - 2*var(--vao))/3);--foto:min(calc(var(--col)*1.3),calc(100svh - 190px))}
-.foto-alvo{position:absolute;left:var(--margem);top:calc(50% - var(--foto)/2 + 16px);width:var(--col);height:var(--foto);visibility:hidden}
-.anima .bio{left:calc(var(--margem) + var(--col) + var(--vao));right:var(--margem);top:calc(50% - var(--foto)/2 + 16px);height:var(--foto);transform:none}
-.sobre .bio{display:flex;flex-direction:column;justify-content:space-between}.sobre .bio p{margin:0;max-width:37rem}
-.sobre h2{font-size:clamp(2.1rem,calc(4.1*var(--vw)),3.7rem);line-height:1.08;margin-top:-.12em}
-.bio-mais{gap:var(--vao);padding-top:3.5rem}
-.anima .bio-mais{position:relative;margin-top:calc(var(--foto)/2 + 16px - 50svh)}
-html:not(.anima) .sobre .palco{grid-template-columns:var(--col) minmax(0,1fr);gap:3rem var(--vao);align-items:stretch;padding-bottom:0}
-html:not(.anima) .foto{aspect-ratio:auto;height:calc(var(--col)*1.3)}
+/* Sobre mim: à esquerda, a foto e o texto pessoal como legenda; à direita, título e textos profissionais.
+   Tablet: as mesmas duas colunas, com a da foto um pouco mais larga. Até 699px: uma coluna, com o texto pessoal no fim.
+   Os números são os espaços entre os blocos. Nada tem altura fixa: a cena acompanha o tamanho do texto. */
+:root{--vao:clamp(1.5rem,calc(4*var(--vw)),4rem);--col:calc((100vw - 2*var(--margem) - 2*var(--vao))/3)}
+@media(min-width:700px) and (max-width:1024px){:root{--col:calc((100vw - 2*var(--margem) - var(--vao))*.38)}}
+@media(min-width:700px) and (max-width:900px){:root{--col:calc((100vw - 2*var(--margem) - var(--vao))*.4)}}
+.sobre .palco{display:flex;flex-direction:column;justify-content:center;padding:104px var(--margem) clamp(6rem,calc(9*var(--vw)),8rem)}
+.anima .sobre .palco{position:sticky;top:0;min-height:100svh}
+.anima .sobre::after{content:"";display:block;height:245svh}
+html:not(.anima) .frase{margin-bottom:3rem}
+.sobre-grade{display:grid;grid-template-columns:var(--col) minmax(0,1fr);column-gap:var(--vao);align-items:start}
+.sobre-lado{grid-area:1/1}.sobre-textos{grid-area:1/2}
+.foto-alvo{width:100%;height:min(calc(var(--col)*1.3),calc(100svh - 190px))}
+html:not(.anima) .foto{width:100%;height:100%;border-radius:28px}
+.sobre h2{font-size:clamp(2.1rem,calc(4.1*var(--vw)),3.7rem);line-height:1.08;margin-top:-.12em}.sobre h2,.sobre h2 span{text-wrap:balance}
+.sobre-grade p{margin:0;max-width:37.5rem;font-size:clamp(1rem,calc(1.15*var(--vw)),1.15rem);letter-spacing:0;line-height:1.6;text-wrap:pretty}.sobre-grade strong{color:#fff}
+.sobre-textos h2+p{margin-top:32px;font-size:clamp(1rem,calc(1.25*var(--vw)),1.25rem)}
+.sobre-textos h2+p+p{margin-top:32px}.sobre-textos h2+p+p+p{margin-top:24px}
+@media(max-width:820px){.sobre h2{font-size:min(calc(5.6*var(--vw)),2.4rem);line-height:1.12}main .sobre-textos p{font-size:1.0625rem;letter-spacing:0;line-height:1.6}}
+main .sobre-lado p{margin-top:24px;font-size:1rem;line-height:1.5;letter-spacing:0;color:#a4a8ae}.sobre-lado strong{color:#c9ccd1}
+@media(max-width:699px){
+.sobre-grade{display:flex;flex-direction:column}.sobre-lado,.sobre-textos{display:contents}.sobre-textos p{order:2}.sobre-lado p{order:3}
+.foto-alvo{order:1;width:min(100%,30rem);height:auto;aspect-ratio:1/1.3;max-height:78svh;margin-top:32px}
 }
 
 /* Livros com link */

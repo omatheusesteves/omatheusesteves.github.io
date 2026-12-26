@@ -117,7 +117,7 @@ $$('[data-inicio]').forEach((a) => a.addEventListener('click', (e) => { if ($('.
 // (A margem do IntersectionObserver é ignorada quando o site abre dentro de outra página, como na prévia.)
 // O desfoque protege a leitura sobre textos; sobre foto e galeria ele sai; no contato vira a cor da seção, só quando ela chega ao topo.
 const topo = $('.topo'), contato = $('.contato'), cenasTopo = anima ? $$('.hero .palco,.sobre .palco,.projetos .palco,.capa-quadro') : [];
-const bioTopo = $('.bio'), bioFim = $('.marcas');
+const bioTopo = $('.sobre-grade'), bioFim = $('.marcas');
 const marcas = $$('[data-secao]'), secoes = marcas.length ? $$('.case-secao') : [];
 const cruza = (e, y) => { const r = e.getBoundingClientRect(); return r.top <= y && r.bottom > y; };
 let medindo = false;
@@ -230,20 +230,19 @@ void main(){
       };
     },
     sobre(el) {
-      const frase = $('.frase', el), linhas = $$('.frase>span', el), vaga = $('.vaga', el), foto = $('.foto', el), bio = $('.bio', el), palco = $('.palco', el);
-      // no computador, a foto pousa na 1ª coluna da mesma grade dos textos (medidas no style.css)
-      const alvo = document.createElement('div'); alvo.className = 'foto-alvo'; palco.prepend(alvo);
+      const frase = $('.frase', el), linhas = $$('.frase>span', el), vaga = $('.vaga', el), foto = $('.foto', el), alvo = $('.foto-alvo', el), palco = $('.palco', el);
+      const textos = [...$$('.sobre-textos>*', el), ...$$('.sobre-lado>p', el)];   // na ordem de leitura
       return (p) => {
-        const pequeno = L <= 820, c = suave(faixa(p, .8, 1.75));
-        const b = palco.getBoundingClientRect(), v = vaga.getBoundingClientRect();
+        const c = suave(faixa(p, .8, 1.75));
+        const b = palco.getBoundingClientRect(), v = vaga.getBoundingClientRect(), f = alvo.getBoundingClientRect();
         const [x, y, w, h] = [v.left - b.left, v.top - b.top, v.width, v.height];
-        const W = pequeno ? L : alvo.offsetWidth, H = pequeno ? Math.max(A * .36, A - bio.offsetHeight - 52) : alvo.offsetHeight, X = pequeno ? 0 : alvo.offsetLeft, Y = pequeno ? 0 : alvo.offsetTop;
+        const [X, Y, W, H] = [f.left - b.left, f.top - b.top, f.width, f.height];   // a foto pousa no lugar dela na composição
         foto.style.width = entre(w, W, c) + 'px'; foto.style.height = entre(h, H, c) + 'px';
         foto.style.transform = `translate3d(${entre(x, X, c)}px,${entre(y, Y, c)}px,0)`;
-        foto.style.borderRadius = entre(h * .22, pequeno ? 0 : 28, c) + 'px';
+        foto.style.borderRadius = entre(h * .22, 28, c) + 'px';
         foto.style.opacity = faixa(p, .1, .3);
         linhas.forEach((e, i) => { some(e, faixa(p, .08 + i * .06, .28 + i * .06) * (1 - faixa(c, .1, .6))); e.style.transform = `translate3d(${(i ? 1 : -1) * c * 12}vw,${(1 - suave(faixa(p, .08 + i * .06, .34 + i * .06))) * 38}px,0)`; });
-        const o = faixa(p, 1.65, 2.1); some(bio, o); bio.style.translate = `0 ${(1 - o) * 36}px`;
+        textos.forEach((e, i) => { const o = faixa(p, 1.55 + i * .07, 1.9 + i * .07); some(e, o); e.style.translate = `0 ${(1 - o) * 36}px`; });
       };
     },
     projetos(el) {
