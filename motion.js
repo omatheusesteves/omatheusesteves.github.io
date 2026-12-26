@@ -153,8 +153,9 @@ if (anima) {
   let L = innerWidth, A = innerHeight, mx = 0, my = 0, sx = 0, sy = 0;
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') { mx = e.clientX / L * 2 - 1; my = e.clientY / A * 2 - 1; } }, { passive: true });
 
-  // Onda do hero: lavanda no início, tinta quando a rolagem avança
-  function criaOnda(cv) {
+  // Onda do hero, em duas camadas: a lavanda em repouso fica atrás dos elementos;
+  // a da frente começa fora da tela e sobe com a rolagem, cobrindo foto, cards e texto
+  function criaOnda(cv, frente) {
     const gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false });
     if (!gl) return null;
     const pr = gl.createProgram();
@@ -164,9 +165,9 @@ float gr(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
 void main(){
   vec2 u=gl_FragCoord.xy/r;
   float w=.045*sin(u.x*4.2+t*.55+m)+.028*sin(u.x*8.6-t*.4)+.05*m*(u.x-.5);
-  float d=u.y-(.02+w*(1.-s)+s*1.75);
+  float d=u.y-(${frente ? '-.62+w*(1.-s)+s*2.39' : '.02+w'});
   float a=smoothstep(.52,.0,d);
-  float k=smoothstep(.1,-.32,d)*smoothstep(.0,.22,s);
+  float k=${frente ? 'smoothstep(.1,-.32,d)' : '0.'};
   vec3 c=mix(vec3(.80,.80,.90),vec3(.66,.67,.80),smoothstep(.3,-.05,d));
   c=mix(c,vec3(.0902),k);
   a=max(a*a*.95,k);
@@ -190,7 +191,8 @@ void main(){
   let versao = 0;                                       // muda a cada nova medida da tela
   const CENAS = {
     hero(el) {
-      const onda = criaOnda($('.onda', el)), texto = $('.hero-texto', el), orb = $('.orbita', el), sat = $$('.satelite', el), palco = $('.palco', el);
+      const cortina = $('.onda', el).cloneNode(); $('.palco', el).append(cortina); cortina.classList.add('cortina');
+      const onda = criaOnda($('.onda', el)), sobeOnda = criaOnda(cortina, true), texto = $('.hero-texto', el), orb = $('.orbita', el), sat = $$('.satelite', el), palco = $('.palco', el);
       // Mede o contorno da volta para converter distância percorrida em ângulo: sem isso, os cards quase param nas laterais
       const N = 240, soma = new Float32Array(N + 1); let medida = '';
       const volta = (rx, altura, chave) => {
@@ -203,14 +205,18 @@ void main(){
         return (a + (d - soma[a]) / (soma[b] - soma[a] || 1)) / N * Math.PI * 2;
       };
       return (p, t) => {
-        const s = faixa(p, .04, .7), o = 1 - faixa(p, .25, .6);
-        palco.style.visibility = p > .72 ? 'hidden' : 'visible';
-        if (onda) onda(t, s, sx); else palco.style.background = `rgb(23 23 23 / ${s})`;
-        some(texto, 1 - faixa(p, .15, .5));
-        orb.style.opacity = o; orb.style.visibility = o ? '' : 'hidden';
+        const s = faixa(p, .02, .85), coberto = s > .85;   // termina quando a próxima frase começa a surgir
+        palco.style.visibility = coberto ? 'hidden' : 'visible';
+        if (!coberto) onda?.(t, 0, sx);
+        cortina.style.visibility = s > 0 ? '' : 'hidden';
+        if (sobeOnda) { if (s > 0) sobeOnda(t, s, sx); } else cortina.style.background = `rgb(23 23 23 / ${s})`;
+        // nada desbota: os elementos ficam inteiros até a onda passar por cima, e só então saem
+        texto.style.visibility = orb.style.visibility = coberto ? 'hidden' : '';
         orb.style.transform = `translate3d(${sx * -10}px,${sy * -8 - p * 60}px,0) scale(${1 - s * .08})`;
         // Peças dão a volta no retrato em ritmo constante: por trás, no alto, e pela frente, embaixo
-        const rx = Math.min(orb.clientWidth * .53, L * (L <= 820 ? .38 : .42)), H = orb.clientHeight;
+        const H = orb.clientHeight, rx = L > 820 && L < 1200
+          ? orb.clientWidth / 2 - sat[0].offsetWidth / 2 + 16   // telas médias: os cards não passam por cima do texto
+          : Math.min(orb.clientWidth * .53, L * (L <= 820 ? .38 : .42));
         const tras = -H * .32;
         // quando a foto passa do fim da tela, os cards da frente sobem até ficarem visíveis
         const frente = L <= 820 ? Math.min(H * .44, Math.max(H * .04, palco.clientHeight - orb.offsetTop - sat[0].offsetHeight * .5 - 2 - H * .5)) : H * .44;
@@ -309,7 +315,7 @@ void main(){
   const toca2 = (e, sim) => { const v = $('video', e); if (v) toca(v, sim); };
 
   // Frases de destaque dos cases: as palavras acendem conforme a leitura
-  const frases = $$('blockquote').map((b) => {
+  const frases = $$('.case:not(.original) blockquote').map((b) => {
     if (b.children.length) return null;
     const partes = b.textContent.split(' '); b.textContent = '';
     return [b, partes.map((x, i) => { const s = document.createElement('span'); s.textContent = x; b.append(i ? ' ' : '', s); return s; })];
