@@ -117,7 +117,7 @@ $$('[data-inicio]').forEach((a) => a.addEventListener('click', (e) => { if ($('.
 // (A margem do IntersectionObserver é ignorada quando o site abre dentro de outra página, como na prévia.)
 // O desfoque protege a leitura sobre textos; sobre foto e galeria ele sai; no contato vira a cor da seção, só quando ela chega ao topo.
 const topo = $('.topo'), contato = $('.contato'), cenasTopo = anima ? $$('.hero .palco,.sobre .palco,.projetos .palco,.capa-quadro') : [];
-const bioTopo = $('.bio'), bioFim = $('.marcas'), bioFoto = $('.sobre .foto');
+const bioTopo = $('.bio'), bioFim = $('.marcas');
 const marcas = $$('[data-secao]'), secoes = marcas.length ? $$('.case-secao') : [];
 const cruza = (e, y) => { const r = e.getBoundingClientRect(); return r.top <= y && r.bottom > y; };
 let medindo = false;
@@ -129,7 +129,6 @@ const medeTopo = () => {
   // texto do "Sobre mim" passando por baixo do menu: fundo escuro até a próxima seção, clara, encostar
   const faixaTopo = topo.offsetHeight + 16;
   topo.classList.toggle('sobre-escuro', !!bioTopo && bioTopo.getBoundingClientRect().top <= faixaTopo && bioFim.getBoundingClientRect().top > faixaTopo);
-  topo.classList.toggle('meia', anima && !!bioFoto && innerWidth > 820 && bioFoto.getBoundingClientRect().bottom > faixaTopo); // no computador, não cobre a foto ao lado
   const atual = secoes.find((e) => cruza(e, innerHeight * .42));
   if (atual) marcas.forEach((m) => m.classList.toggle('ativo', m.hash === '#' + atual.id));
 };
@@ -232,21 +231,23 @@ void main(){
     },
     sobre(el) {
       const frase = $('.frase', el), linhas = $$('.frase>span', el), vaga = $('.vaga', el), foto = $('.foto', el), bio = $('.bio', el), palco = $('.palco', el);
+      // no computador, a foto pousa na 1ª coluna da mesma grade dos textos (medidas no style.css)
+      const alvo = document.createElement('div'); alvo.className = 'foto-alvo'; palco.prepend(alvo);
       return (p) => {
         const pequeno = L <= 820, c = suave(faixa(p, .8, 1.75));
         const b = palco.getBoundingClientRect(), v = vaga.getBoundingClientRect();
         const [x, y, w, h] = [v.left - b.left, v.top - b.top, v.width, v.height];
-        const W = pequeno ? L : L * .5, H = pequeno ? Math.max(A * .36, A - bio.offsetHeight - 52) : A;
+        const W = pequeno ? L : alvo.offsetWidth, H = pequeno ? Math.max(A * .36, A - bio.offsetHeight - 52) : alvo.offsetHeight, X = pequeno ? 0 : alvo.offsetLeft, Y = pequeno ? 0 : alvo.offsetTop;
         foto.style.width = entre(w, W, c) + 'px'; foto.style.height = entre(h, H, c) + 'px';
-        foto.style.transform = `translate3d(${entre(x, 0, c)}px,${entre(y, 0, c)}px,0)`;
-        foto.style.borderRadius = entre(h * .22, 0, c) + 'px';
+        foto.style.transform = `translate3d(${entre(x, X, c)}px,${entre(y, Y, c)}px,0)`;
+        foto.style.borderRadius = entre(h * .22, pequeno ? 0 : 28, c) + 'px';
         foto.style.opacity = faixa(p, .1, .3);
         linhas.forEach((e, i) => { some(e, faixa(p, .08 + i * .06, .28 + i * .06) * (1 - faixa(c, .1, .6))); e.style.transform = `translate3d(${(i ? 1 : -1) * c * 12}vw,${(1 - suave(faixa(p, .08 + i * .06, .34 + i * .06))) * 38}px,0)`; });
         const o = faixa(p, 1.65, 2.1); some(bio, o); bio.style.translate = `0 ${(1 - o) * 36}px`;
       };
     },
     projetos(el) {
-      const pecas = $$('.peca', el), cena = $('.helice', el), leg = $$('[data-legenda]', el), palco = $('.palco', el), CORES = { bitpanda: '#148696', boticario: '#2d6a4f' };
+      const pecas = $$('.peca', el), cena = $('.helice', el), leg = $$('[data-legenda]', el), palco = $('.palco', el), CORES = { bitpanda: '#148696', 'bitpanda-original': '#2b6f9e', boticario: '#2d6a4f' };
       let atual = -1, medida = -1, teto = 0, chao = 0;
       const rotulo = $('.projetos-titulo', el), legenda = $('.legenda', el);
       const ir = (i) => scrollTo({ top: el.offsetTop + (.6 + (i + .5) * .7) * A, behavior: 'smooth' });
