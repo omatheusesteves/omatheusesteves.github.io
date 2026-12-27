@@ -206,8 +206,9 @@ html:not(.anima) .orbitas ul:nth-of-type(1) li:nth-child(1){left:50.0%;top:0.0%}
 .proximo-capa{display:block;overflow:hidden;background:#111}.proximo-capa video,.proximo-capa img{width:100%;height:100%;object-fit:cover}
 .capa-quadro{overflow:hidden;border-radius:24px;background:#111}
 .anima .case-capa{height:165svh;margin:0;border-radius:0;overflow:visible;background:none}
-.anima .capa-palco{position:sticky;top:0;height:100svh;overflow:clip;display:flex;justify-content:center;align-items:flex-start}
-.anima .capa-quadro video,.anima .capa-quadro img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+/* dvh: a moldura acompanha a barra do navegador, como a capa (innerHeight no motion.js). Com svh, a capa sobrava e o botão de play era cortado */
+.anima .capa-palco{position:sticky;top:0;height:100svh;height:100dvh;overflow:clip;display:flex;justify-content:center;align-items:flex-start}
+.anima .capa-quadro{max-height:100%}.anima .capa-quadro video,.anima .capa-quadro img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
 .midias figure{overflow:clip}
 /* Cartão de contato que abre na foto */
 .avatar{transition:box-shadow .25s;cursor:pointer}.avatar:hover,.avatar[aria-expanded=true]{box-shadow:0 0 0 3px var(--fundo),0 0 0 5px var(--tinta)}
@@ -300,7 +301,7 @@ html:not(.anima) .principios article:last-of-type{padding-bottom:calc(clamp(3rem
 .original blockquote{color:#59616a;font-size:1rem;font-weight:700;line-height:1.75;letter-spacing:-.01em;max-width:none;padding:0 0 0 1.25rem;border-left:2px solid #59616a;text-wrap:wrap}.original blockquote.italico{font-weight:500;font-style:italic}
 .case.original .case-corpo :is(.itens,.numeros){display:flex;flex-direction:column;gap:1.2rem;padding:0}.original .itens{margin-top:1rem}.original .itens div{background:none;border-radius:0;padding:0}
 .original .itens dt,.original .numeros dt{color:var(--cinza);font-size:1rem;font-weight:700;letter-spacing:-.01em}.original .numeros b{display:inline;font-size:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;color:inherit}.original .itens dd,.original .numeros dd{margin:0}
-.original .midias{gap:1.5rem;padding:.6rem 0 0}.original .midias.n2 video,.original .midias.n2 img{aspect-ratio:9/16;object-fit:cover}.original .midias.n1 video{max-height:none}.original .midias :is(img,video){border-radius:20px}.original figcaption{font-size:.88rem;font-weight:600}
+.original .midias{gap:1.5rem;padding:.6rem 0 0}.original .midias.n2 video,.original .midias.n2 img{aspect-ratio:9/16;object-fit:cover}.original .midias.n1 video{max-height:none}.original .midias :is(img,video){border-radius:20px}.original figcaption{font-size:.88rem;font-weight:600}.original .midias.n2 .tocar{top:calc(177.78cqw - 56px)}
 @media(max-width:820px){.original h1{font-size:2.2rem}.original .case-secao{padding:3.75rem 0 3.25rem}main .original p,.original .case-corpo>p,.original .case-resumo,main .original dd{font-size:1.03rem;line-height:1.45;letter-spacing:-.01em}}
 
 
