@@ -146,10 +146,22 @@ addEventListener('scroll', pedeTopo, { passive: true }); addEventListener('resiz
 // A escolha manual de idioma fica guardada e vence o idioma do aparelho
 $$('.idioma a').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('idioma', a.hreflang.slice(0, 2)); } catch { /* sem armazenamento, vale só nesta visita */ } }));
 
+// Transição entre páginas: a capa tocada é marcada para virar a capa do case (.origem, no fim do style.css).
+// O toque já começa a baixar a página seguinte, para a troca ser imediata
+const interno = (a) => a && !a.target && a.origin === location.origin && a.pathname !== location.pathname;
+const baixados = new Set();
+const adianta = (e) => { const a = e.target.closest?.('a[href]'); if (!interno(a) || a.matches('.avatar') || baixados.has(a.pathname) || navigator.connection?.saveData) return; baixados.add(a.pathname); fetch(a.pathname).catch(() => {}); };
+['pointerdown', 'pointerover'].forEach((t) => document.addEventListener(t, adianta, { passive: true }));
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href]'); if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || !interno(a)) return;
+  $$('.origem').forEach((x) => x.classList.remove('origem'));
+  (a.closest('.peca') ? a : a.closest('[data-legenda]') ? $('.peca.atual>a') : $('.proximo-capa', a))?.classList.add('origem');
+});
+
 // Trocar de idioma mantém a pessoa no mesmo ponto da página
 try {
   const alto = () => document.documentElement.scrollHeight - innerHeight, volta = sessionStorage.getItem('posicao');
-  if (volta) { sessionStorage.removeItem('posicao'); if (!location.hash) addEventListener('load', () => scrollTo({ top: volta * alto(), behavior: 'instant' })); }
+  if (volta) { sessionStorage.removeItem('posicao'); const vai = () => scrollTo({ top: volta * alto(), behavior: 'instant' }); if (!location.hash) { vai(); addEventListener('load', vai); } }
   $$('.idioma a').forEach((a) => a.addEventListener('click', () => sessionStorage.setItem('posicao', scrollY / alto())));
 } catch { /* sem armazenamento, abre no topo */ }
 

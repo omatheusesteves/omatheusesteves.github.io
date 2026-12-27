@@ -20,7 +20,17 @@
 <link rel="apple-touch-icon" href="media/icone.png">
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('anima')</script>
+<link rel="expect" href="#contato" blocking="render">
+<script>
+// Abertura e transição entre páginas (estilos no fim do style.css). Com "reduzir movimento" ligado, nada disso roda
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+const c=document.documentElement.classList;let troca=null;try{troca=sessionStorage.getItem('posicao')}catch(e){}
+c.add('anima');
+if(troca!==null)c.add('troca');else if(!location.hash&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')c.add('entra');
+addEventListener('pageswap',e=>{if(e.viewTransition)c.add('vt')});
+addEventListener('pagereveal',e=>{const t=e.viewTransition;if(!t)return c.remove('vt');c.add('vt','veio');t.finished.finally(()=>c.remove('vt','troca'))});
+}
+</script>
 </head>
 <body class="">
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>

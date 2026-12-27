@@ -349,3 +349,32 @@ main .sobre-lado p{margin-top:24px;font-size:1rem;line-height:1.5;letter-spacing
 @media(min-width:1120px){.pagina-case .pilula>a:first-child{margin-right:13px;position:relative;color:var(--tinta)}.pagina-case .pilula>a:first-child::after{content:"";position:absolute;right:-8px;top:10px;bottom:10px;width:1px;background:#17171726}}
 /* Sem animações, a galeria fecha em duas linhas de três */
 @media(min-width:821px){html:not(.anima) .peca:nth-child(n+7){display:none}}
+
+/* Abertura do site e transição entre páginas. Curva de mola do iOS (--ios); tudo termina em menos de 1s.
+   .entra: página aberta do zero · .veio: chegou por transição · .vt: só durante a transição (fora dela, o nome desligaria o desfoque do menu) */
+:root{--ios:cubic-bezier(.32,.72,0,1)}
+.retrato{background:var(--lavanda)}
+.anima .capa-palco .capa-quadro{width:calc(100vw - 2*var(--margem));height:calc((100vw - 2*var(--margem))*.5625)}
+@media(max-width:820px){.anima .capa-palco .capa-quadro{height:calc((100vw - 2*var(--margem))*1.15)}}
+@media(prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+@keyframes sobe{from{opacity:0;translate:0 28px}}
+@keyframes chega{from{opacity:0;scale:.94}}
+@keyframes surge{from{opacity:0}}
+.entra :is(.hero-texto>*,.case-topo>*){animation:sobe .7s var(--ios) backwards;animation-delay:calc(var(--n,0)*45ms)}
+.entra :is(.hero-texto,.case-topo)>:nth-child(2){--n:1}.entra :is(.hero-texto,.case-topo)>:nth-child(3){--n:2}.entra .hero-texto>:nth-child(4){--n:3}.entra .hero-texto>:nth-child(5){--n:4}
+.entra .retrato{animation:chega .8s var(--ios) 60ms backwards}
+.entra .satelite{animation:chega .7s var(--ios) 200ms backwards}
+.entra .hero .onda{animation:surge .8s ease-out backwards}
+.entra:not(.veio) .topo{animation:surge .5s ease-out backwards}
+.entra:not(.veio) .capa-quadro{animation:sobe .8s var(--ios) 130ms backwards}
+.vt .topo{view-transition-name:topo}
+.vt:not(.troca) .capa-quadro,.vt .origem{view-transition-name:capa}.vt:has(.origem) .capa-quadro{view-transition-name:none}
+::view-transition{background:var(--fundo)}
+::view-transition-group(*){animation-duration:.32s;animation-timing-function:ease}
+::view-transition-old(*),::view-transition-new(*){animation-duration:.32s;animation-timing-function:ease}
+::view-transition-group(topo){z-index:3}
+::view-transition-group(capa){z-index:2;animation-duration:.55s;animation-timing-function:var(--ios)}
+::view-transition-image-pair(capa){border-radius:24px;overflow:clip}
+::view-transition-old(capa),::view-transition-new(capa){width:100%;height:100%;object-fit:cover;overflow:clip}
+}
