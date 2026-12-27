@@ -106,10 +106,18 @@ paineis.forEach(([b, p]) => {
 addEventListener('keydown', (e) => { const a = aberto(); if (e.key === 'Escape' && a) { abre(null); a[0].focus(); } });
 document.addEventListener('pointerdown', (e) => { if (aberto() && !e.target.closest('.menu-botao,.avatar,#menu,#cartao')) abre(null); });
 addEventListener('scroll', () => { if (aberto() && Math.abs(scrollY - yPainel) > 80) abre(null); }, { passive: true });
+// Copiar e-mail: tenta o modo atual e, se o navegador bloquear, o antigo. Se nenhum funcionar, mostra o endereço
+const copiaAntiga = (texto) => {
+  const c = document.createElement('textarea'), foco = document.activeElement; c.value = texto; c.readOnly = true; c.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.append(c); c.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* sem suporte */ }
+  c.remove(); foco?.focus({ preventScroll: true }); return ok;
+};
 $$('[data-copia]').forEach((b) => b.addEventListener('click', async () => {
-  const s = $('span', b), antes = b.dataset.antes ??= s.textContent;
-  try { await navigator.clipboard.writeText(b.dataset.copia); s.textContent = b.dataset.ok; } catch { s.textContent = b.dataset.copia; }
-  clearTimeout(b.volta); b.volta = setTimeout(() => { s.textContent = antes; }, 4000);
+  const s = $('.copia-texto', b), aviso = b.nextElementSibling, antes = b.dataset.antes ??= s.textContent;
+  let ok; try { await navigator.clipboard.writeText(b.dataset.copia); ok = true; } catch { ok = copiaAntiga(b.dataset.copia); }
+  clearTimeout(b.volta); clearTimeout(b.anuncia); b.classList.toggle('copiado', ok); s.textContent = ok ? antes : b.dataset.copia;
+  aviso.textContent = ''; b.anuncia = setTimeout(() => { aviso.textContent = ok ? b.dataset.ok : b.dataset.copia; }, 50);   // o leitor de tela anuncia de novo a cada cópia
+  b.volta = setTimeout(() => { b.classList.remove('copiado'); s.textContent = antes; aviso.textContent = ''; }, ok ? 2600 : 8000);
 }));
 $$('[data-inicio]').forEach((a) => a.addEventListener('click', (e) => { if ($('.hero')) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } }));
 
