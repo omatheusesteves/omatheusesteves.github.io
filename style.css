@@ -375,6 +375,13 @@ main .sobre-lado p{margin-top:24px;font-size:1rem;line-height:1.5;letter-spacing
 ::view-transition-old(*),::view-transition-new(*){animation-duration:.32s;animation-timing-function:ease}
 ::view-transition-group(topo){z-index:3}
 ::view-transition-group(capa){z-index:2;animation-duration:.55s;animation-timing-function:var(--ios)}
-::view-transition-image-pair(capa){border-radius:24px;overflow:clip}
+::view-transition-image-pair(capa){border-radius:var(--raio-capa,24px);overflow:clip}
 ::view-transition-old(capa),::view-transition-new(capa){width:100%;height:100%;object-fit:cover;overflow:clip}
+/* mesma imagem nos dois lados: só a nova aparece, inteira, do começo ao fim */
+.continua::view-transition-old(capa){animation:none;opacity:0}.continua::view-transition-new(capa){animation:none;opacity:1;mix-blend-mode:normal}
+.espera::view-transition-group(*),.espera::view-transition-old(*),.espera::view-transition-new(*),.espera.entra :is(.hero-texto>*,.case-topo>*,.retrato,.satelite,.onda,.quadro-vindo){animation-play-state:paused}
+.capa-quadro .quadro-vindo{position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity .5s ease;animation:assenta .55s var(--ios) backwards}.quadro-vindo.sai{opacity:0}
+/* o botão de play só aparece depois do pouso */
+.tocar{transition:opacity .3s}.vt .tocar{opacity:0;transition:none}
+@keyframes assenta{from{scale:var(--inverso,1)}}
 }

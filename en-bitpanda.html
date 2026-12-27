@@ -18,7 +18,7 @@
 <link rel="icon" href="media/avatar.webp">
 <link rel="apple-touch-icon" href="media/icone.png">
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="expect" href="#contato" blocking="render">
 <script>
 // Abertura e transição entre páginas (estilos no fim do style.css). Com "reduzir movimento" ligado, nada disso roda
@@ -27,7 +27,10 @@ const c=document.documentElement.classList;let troca=null;try{troca=sessionStora
 c.add('anima');
 if(troca!==null)c.add('troca');else if(!location.hash&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')c.add('entra');
 addEventListener('pageswap',e=>{if(e.viewTransition)c.add('vt')});
-addEventListener('pagereveal',e=>{const t=e.viewTransition;if(!t)return c.remove('vt');c.add('vt','veio');t.finished.finally(()=>c.remove('vt','troca'))});
+addEventListener('pagereveal',e=>{window.revelou=true;const t=e.viewTransition;if(!t)return c.remove('vt');c.add('vt','veio');
+// .espera segura o primeiro quadro até a página nova estar pronta para aparecer (motion.js solta)
+if(document.readyState!=='complete'){c.add('espera');setTimeout(()=>c.remove('espera'),700)}
+window.pouso=t.finished.catch(()=>{}).then(()=>c.remove('vt','troca','espera','continua'))});
 }
 </script>
 </head>
@@ -81,6 +84,6 @@ addEventListener('pagereveal',e=>{const t=e.viewTransition;if(!t)return c.remove
 </div>
 <div class="rodape"><span>Made with ♥ and a lot of ☕ by Matheus Esteves</span><span class="redes"><a href="https://www.linkedin.com/in/omatheusesteves/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.instagram.com/omatheusesteves/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/in/omatheusesteves/details/experience/" target="_blank" rel="noopener noreferrer">Resume</a></span></div>
 </footer>
-<script src="motion.js"></script>
+<script src="motion.js?v=3"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ const toca = (v, sim) => {
   v.play().then(() => { v.recusas = 0; }, (e) => {
     if (e.name !== 'NotAllowedError') return;
     // Só vale como limitação do aparelho se ele recusar duas vezes seguidas
-    v.recusas = (v.recusas || 0) + 1;
+    v.recusas = (v.recusas || 0) + 1; fazFoto(v).decode().catch(() => {});   // a foto já fica pronta, para a troca não piscar
     if (v.recusas > 1) { recusado = true; ligaLeve(); } else v.espera = setTimeout(() => { v.espera = 0; if (!v.closest('.peca')) toca(v, true); }, 500);
   });
 };
@@ -26,7 +26,10 @@ if (innerWidth <= 820) $$('video[data-v]').forEach((v) => { v.poster = v.dataset
 
 // Vídeos fora da galeria tocam só quando visíveis
 const verVideo = new IntersectionObserver((es) => es.forEach((e) => toca(e.target, e.isIntersecting)), { threshold: .25 });
-if (anima) $$('video').filter((v) => !v.closest('.helice')).forEach((v) => verVideo.observe(v));
+// revelada: a página vai aparecer (com ou sem transição) · pouso: a transição terminou. Antes do pouso, nenhum vídeo começa
+const revelada = (fn) => { let foi = false; const vai = () => { if (!foi) { foi = true; fn(); } }; if (window.revelou || !('onpagereveal' in window)) vai(); else { addEventListener('pagereveal', vai, { once: true }); setTimeout(vai, 1500); } };
+const pouso = new Promise((r) => revelada(() => r(window.pouso)));
+if (anima) pouso.then(() => { if (!modoLeve) $$('video').filter((v) => !v.closest('.helice')).forEach((v) => verVideo.observe(v)); });
 else $$('video').forEach((v) => { v.controls = !v.closest('a'); });
 
 // Os vídeos tocam sozinhos sempre que o aparelho deixa.
@@ -44,14 +47,20 @@ const alterna = (foto, b) => {
   foto.replaceWith(v); tocando = { v, foto, b }; pinta(b, true); v.play().catch(para);
 };
 const verSaida = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting && tocando && e.target.contains(tocando.v)) para(); }));
+const fazFoto = (v) => {
+  if (v.foto) return v.foto;
+  const foto = v.foto = new Image(), arq = v.getAttribute('src').match(/bts-[a-e](?=\.mp4)/);
+  v.capa ??= v.poster;
+  foto.src = arq ? `media/${arq[0]}-fixa.webp` : v.capa; foto.alt = v.getAttribute('aria-label') || ''; foto.decoding = 'sync'; foto.className = 'fixa'; foto.video = v;
+  return foto;
+};
+const lembra = (sim) => { try { sim ? sessionStorage.setItem('leve', 1) : sessionStorage.removeItem('leve'); } catch { /* sem armazenamento, cada página descobre sozinha */ } };
 function ligaLeve() {
   if (modoLeve || !anima) return;
-  modoLeve = true; document.documentElement.classList.add('leve');
+  modoLeve = true; lembra(recusado); pouso.then(() => $$('.quadro-vindo').forEach(dissolve)); document.documentElement.classList.add('leve');
   $$('video').forEach((v) => {
     verVideo.unobserve(v); v.pause();
-    const foto = new Image(), arq = v.getAttribute('src').match(/bts-[a-e](?=\.mp4)/);
-    v.capa ??= v.poster;
-    foto.src = arq ? `media/${arq[0]}-fixa.webp` : v.capa; foto.alt = v.getAttribute('aria-label') || ''; foto.decoding = 'async'; foto.className = 'fixa'; foto.style.transform = v.style.transform; foto.video = v;
+    const foto = fazFoto(v); foto.style.transform = v.style.transform;
     const caixa = v.closest('.capa-quadro') || v.closest('figure');
     v.replaceWith(foto);
     if (v.readyState || v.networkState === 2) { const u = v.getAttribute('src'); v.removeAttribute('src'); v.load(); v.setAttribute('src', u); }   // interrompe downloads em curso
@@ -66,7 +75,7 @@ function ligaLeve() {
 }
 function desligaLeve() {
   if (!modoLeve) return;
-  para(); modoLeve = recusado = false; document.documentElement.classList.remove('leve'); verSaida.disconnect();
+  para(); modoLeve = recusado = false; lembra(false); document.documentElement.classList.remove('leve'); verSaida.disconnect();
   $$('.fixa').forEach((foto) => { const v = foto.video; v.loop = true; v.onended = null; v.poster = v.capa; v.recusas = 0; v.style.transform = foto.style.transform; foto.replaceWith(v); if (!v.closest('.helice')) verVideo.observe(v); });
   $$('.tocar').forEach((b) => b.replaceWith());
   $$('.legenda-acoes').forEach((g) => g.replaceWith($('a', g)));
@@ -78,18 +87,20 @@ const tentaVoltar = () => {
   if (!modoLeve || !recusado || tocando || document.hidden || navigator.userActivation?.isActive || performance.now() - ultima < 4000) return;
   const foto = [$('.peca.atual .fixa'), ...$$('.fixa')].find((x) => x && !x.video.tocado); if (!foto) return;   // vídeo já tocado com o dedo não serve de prova
   ultima = performance.now();
-  const v = foto.video; v.muted = true; v.poster = foto.src; v.style.transform = foto.style.transform; foto.replaceWith(v);
-  const volta = () => { if (v.isConnected) v.replaceWith(foto); };
+  // o teste é feito num vídeo invisível ao lado da foto: nada pisca na tela
+  const v = foto.video; v.muted = true; v.style.cssText = 'position:absolute;width:2px;height:2px;opacity:0;pointer-events:none'; foto.after(v);
+  const volta = () => { v.style.cssText = ''; v.remove(); };
   v.play().then(() => { volta(); if (!limitado()) desligaLeve(); }, volta);
 };
 const rede = navigator.connection; let bateria = null;
 const limitado = () => !!(rede?.saveData || /2g/.test(rede?.effectiveType || '') || matchMedia('(prefers-reduced-data: reduce)').matches || (bateria && !bateria.charging && bateria.level <= .15));
-const avalia = () => { if (limitado()) ligaLeve(); else if (modoLeve && !recusado) desligaLeve(); };
+let lembrado = false; try { lembrado = !!sessionStorage.getItem('leve'); } catch { /* sem armazenamento */ }
+const avalia = () => { if (lembrado) { lembrado = false; recusado = true; ligaLeve(); return; } if (limitado()) ligaLeve(); else if (modoLeve && !recusado) desligaLeve(); };
 if (anima) {
   queueMicrotask(avalia);
   rede?.addEventListener?.('change', avalia);
   navigator.getBattery?.().then((b) => { bateria = b; avalia(); b.addEventListener('levelchange', avalia); b.addEventListener('chargingchange', avalia); }).catch(() => {});
-  document.addEventListener('visibilitychange', () => setTimeout(tentaVoltar, 300)); addEventListener('pageshow', tentaVoltar);
+  document.addEventListener('visibilitychange', () => setTimeout(tentaVoltar, 300)); addEventListener('pageshow', () => setTimeout(tentaVoltar, 1200));
   setInterval(tentaVoltar, 5000);
 }
 
@@ -155,7 +166,52 @@ const adianta = (e) => { const a = e.target.closest?.('a[href]'); if (!interno(a
 document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href]'); if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || !interno(a)) return;
   $$('.origem').forEach((x) => x.classList.remove('origem'));
-  (a.closest('.peca') ? a : a.closest('[data-legenda]') ? $('.peca.atual>a') : $('.proximo-capa', a))?.classList.add('origem');
+  const o = a.closest('.peca') ? a : a.closest('[data-legenda]') ? $('.peca.atual>a') : $('.proximo-capa', a); if (!o) return;
+  o.classList.add('origem');
+  // O quadro que está na tela viaja junto: a capa do case abre nele, sem pular de cena
+  const v = $('video', o), foto = $('.fixa', o); if (!anima || !('onpagereveal' in window)) return;
+  const guarda = (img, t) => sessionStorage.setItem('quadro', JSON.stringify({ para: a.pathname, src: v?.getAttribute('src'), t, prop: o.offsetHeight / o.offsetWidth, img }));
+  if (foto) { try { guarda(foto.src); } catch { /* idem */ } return; }   // modo leve: viaja a própria foto
+  if (!v || v.readyState < 2 || !v.videoWidth) return;
+  v.pause();
+  try {
+    const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    guarda(c.toDataURL('image/jpeg', .86), v.currentTime);
+  } catch { /* sem o quadro, a capa faz a transição comum */ }
+});
+addEventListener('pageshow', (e) => { if (e.persisted) $$('.origem:not(.peca *) video').forEach((v) => toca(v, true)); });
+
+// Chegada no case: o quadro trazido cobre a capa durante o voo; depois do pouso o vídeo começa por baixo e ele se dissolve
+function dissolve(q) { q.classList.add('sai'); setTimeout(() => q.remove(), 600); }
+let vindo = null; try { vindo = JSON.parse(sessionStorage.getItem('quadro')); sessionStorage.removeItem('quadro'); } catch { /* sem quadro */ }
+const capaCase = $('.capa-quadro');
+const recebe = () => {
+  if (vindo?.para !== location.pathname || !capaCase) return;
+  const v = $('video,.fixa', capaCase), q = new Image(); q.src = vindo.img; q.className = 'quadro-vindo'; q.alt = ''; q.decoding = 'sync'; v.after(q); vindo.q = q;
+  if (modoLeve) { pouso.then(() => dissolve(q)); return; }
+  v.preload = 'auto';
+  if (v.getAttribute('src') === vindo.src) v.addEventListener('loadedmetadata', () => { v.currentTime = vindo.t; }, { once: true });
+  v.addEventListener('playing', () => { v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => dissolve(q)) : setTimeout(() => dissolve(q), 80); }, { once: true });
+};
+// Só solta a transição com fonte e capa prontas e a cena já medida; no máximo 300 ms de espera
+revelada(() => {
+  if (!window.pouso) return;
+  recebe();
+  const raiz = document.documentElement, solta = () => {
+    if (capaCase) {
+      raiz.style.setProperty('--raio-capa', getComputedStyle(capaCase).borderRadius);
+      const v = $('video,.fixa', capaCase), q = vindo?.q;
+      if (q) {
+        const k = new DOMMatrix(getComputedStyle(v).transform).a; q.style.transform = v.style.transform; q.style.setProperty('--inverso', 1 / k);
+        // mesma proporção: é a mesma imagem do começo ao fim, sem sobrepor duas
+        if (Math.abs(vindo.prop / (capaCase.offsetHeight / capaCase.offsetWidth) - 1) < .08) raiz.classList.add('continua');
+      }
+    }
+    raiz.classList.remove('espera');
+  };
+  const capaImg = () => { const i = vindo?.q || $('.fixa', capaCase || document.body); if (i) return i.decode(); const v = capaCase && $('video', capaCase); if (!v?.poster) return; const p = new Image(); p.src = v.poster; return p.decode(); };
+  setTimeout(() => Promise.race([Promise.allSettled([document.fonts.load('500 1rem Manrope'), capaImg()]), new Promise((r) => setTimeout(r, 300))]).then(() => requestAnimationFrame(solta)));
 });
 
 // Trocar de idioma mantém a pessoa no mesmo ponto da página
@@ -328,7 +384,7 @@ void main(){
       return (p) => {
         const M = parseFloat(getComputedStyle(margem).paddingLeft), c = suave(faixa(p, -.75, -.08)), w = L - M * 2;
         quadro.style.width = entre(w, L, c) + 'px'; quadro.style.height = entre(L <= 820 ? w * 1.15 : w * .5625, A, c) + 'px';
-        quadro.style.borderRadius = entre(24, 0, c) + 'px'; $('video,img', el).style.transform = `scale(${entre(1.18, 1, suave(faixa(p, -.9, .4)))})`;
+        quadro.style.borderRadius = entre(24, 0, c) + 'px'; $$('video,img', el).forEach((e) => { e.style.transform = `scale(${entre(1.18, 1, suave(faixa(p, -.9, .4)))})`; });
       };
     },
   };
